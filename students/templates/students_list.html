@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}Student Marks - Tailwebs{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ... your existing CSS ... */
+  body {
+    background-color: #f3f3f3;
+  }
+  /* Removed header/nav CSS since navbar is gone */
+
+  .table-container {
+    margin: 40px auto;
+    max-width: 900px;
+    background: white;
+    padding: 20px;
+    border-radius: 6px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th, td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  th {
+    font-size: 14px;
+    font-weight: bold;
+    color: #888;
+  }
+  .profile {
+    display: flex;
+    align-items: center;
+  }
+  .avatar {
+    background-color: #3b82f6;
+    color: white;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+    font-weight: bold;
+    margin-right: 10px;
+  }
+  .action-menu {
+    position: relative;
+    display: inline-block;
+  }
+  .menu-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+  }
+  .dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 30px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    z-index: 100;
+  }
+  .dropdown a,
+  .dropdown button {
+    display: block;
+    padding: 8px 12px;
+    text-decoration: none;
+    color: black;
+    font-size: 14px;
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+  }
+  .dropdown a:hover,
+  .dropdown button:hover {
+    background-color: #f2f2f2;
+  }
+  .add-btn {
+    margin: 20px 0;
+    background: #222;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .add-btn:hover {
+    background: black;
+  }
+
+  /* Modal container - initially hidden */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+  }
+  /* Show modal */
+  .modal.show {
+    display: flex;
+  }
+  /* Modal content box */
+  .modal > div {
+    background: white;
+    padding: 24px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 480px;
+    position: relative;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  }
+  /* Close button */
+  .close-modal-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 28px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #555;
+    transition: color 0.2s;
+  }
+  .close-modal-btn:hover {
+    color: #000;
+  }
+  /* Form inputs styling */
+  form div {
+    margin-bottom: 16px;
+  }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  input[type="text"],
+  input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  button[type="submit"],
+  .confirm-delete-btn {
+    background: #222;
+    color: white;
+    padding: 12px;
+    width: 100%;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  button[type="submit"]:hover,
+  .confirm-delete-btn:hover {
+    background: #000;
+  }
+  .cancel-btn {
+    margin-top: 12px;
+    background: #ccc;
+    color: #333;
+    padding: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .cancel-btn:hover {
+    background: #999;
+    color: white;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Subject</th>
+        <th>Mark</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for student in students %}
+      <tr data-id="{{ student.id }}" data-name="{{ student.name }}" data-subject="{{ student.subject }}" data-marks="{{ student.marks }}">
+        <td class="profile">
+          <div class="avatar">{{ student.name|slice:":1"|upper }}</div> {{ student.name }}
+        </td>
+        <td>{{ student.subject }}</td>
+        <td>{{ student.marks }}</td>
+        <td>
+          <div class="action-menu">
+            <button class="menu-btn" aria-haspopup="true" aria-expanded="false">⌄</button>
+            <div class="dropdown" role="menu" aria-hidden="true">
+              <button class="edit-btn" type="button" role="menuitem">Edit</button>
+              <button class="delete-btn" type="button" role="menuitem">Delete</button>
+            </div>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="text-align:center;">No students found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <button class="add-btn" id="openAddModal">Add</button>
+</div>
+
+
+<div id="addModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitleAdd">
+  <div>
+    <button class="close-modal-btn" id="closeAddModal" aria-label="Close add modal">&times;</button>
+    <h2 id="modalTitleAdd" style="font-weight:bold; margin-bottom:16px;">Add Student</h2>
+    <form method="post" action="{% url 'add_student' %}">
+      {% csrf_token %}
+      <div>
+        <label for="id_name_add">Name</label>
+        <input type="text" id="id_name_add" name="name" required>
+      </div>
+      <div>
+        <label for="id_subject_add">Subject</label>
+        <input type="text" id="id_subject_add" name="subject" required>
+      </div>
+      <div>
+        <label for="id_marks_add">Mark</label>
+        <input type="number" id="id_marks_add" name="marks" min="0" max="100" required>
+      </div>
+      <button type="submit">Add</button>
+    </form>
+  </div>
+</div>
+
+<div id="editModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitleEdit">
+  <div>
+    <button class="close-modal-btn" id="closeEditModal" aria-label="Close edit modal">&times;</button>
+    <h2 id="modalTitleEdit" style="font-weight:bold; margin-bottom:16px;">Edit Student</h2>
+    <form method="post" id="editForm" >
+      {% csrf_token %}
+      <div>
+        <label for="id_name_edit">Name</label>
+        <input type="text" id="id_name_edit" name="name" required>
+      </div>
+      <div>
+        <label for="id_subject_edit">Subject</label>
+        <input type="text" id="id_subject_edit" name="subject" required>
+      </div>
+      <div>
+        <label for="id_marks_edit">Mark</label>
+        <input type="number" id="id_marks_edit" name="marks" min="0" max="100" required>
+      </div>
+      <button type="submit">Update</button>
+    </form>
+  </div>
+</div>
+
+<div id="deleteModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitleDelete">
+  <div>
+    <button class="close-modal-btn" id="closeDeleteModal" aria-label="Close delete modal">&times;</button>
+    <h2 id="modalTitleDelete" style="font-weight:bold; margin-bottom:16px;">Confirm Delete</h2>
+    <p>Are you sure you want to delete <strong id="deleteStudentName"></strong>?</p>
+    <form method="post" id="deleteForm">
+      {% csrf_token %}
+      <button type="submit" class="confirm-delete-btn">Yes, Delete</button>
+      <button type="button" class="cancel-btn" id="cancelDeleteBtn">Cancel</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+
+  document.querySelectorAll('.menu-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const dropdown = this.nextElementSibling;
+      const isVisible = dropdown.style.display === 'block';
+
+      document.querySelectorAll('.dropdown').forEach(d => d.style.display = 'none');
+      if (!isVisible) {
+        dropdown.style.display = 'block';
+      }
+    });
+  });
+
+  window.addEventListener('click', function() {
+    document.querySelectorAll('.dropdown').forEach(d => d.style.display = 'none');
+  });
+
+  const addModal = document.getElementById('addModal');
+  const openAddBtn = document.getElementById('openAddModal');
+  const closeAddBtn = document.getElementById('closeAddModal');
+
+  const editModal = document.getElementById('editModal');
+  const closeEditBtn = document.getElementById('closeEditModal');
+  const editForm = document.getElementById('editForm');
+
+  const deleteModal = document.getElementById('deleteModal');
+  const closeDeleteBtn = document.getElementById('closeDeleteModal');
+  const deleteForm = document.getElementById('deleteForm');
+  const deleteStudentName = document.getElementById('deleteStudentName');
+  const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+
+  openAddBtn.addEventListener('click', () => {
+    addModal.classList.add('show');
+  });
+
+
+  closeAddBtn.addEventListener('click', () => {
+    addModal.classList.remove('show');
+  });
+
+  addModal.addEventListener('click', (e) => {
+    if (e.target === addModal) {
+      addModal.classList.remove('show');
+    }
+  });
+
+  closeEditBtn.addEventListener('click', () => {
+    editModal.classList.remove('show');
+  });
+
+  editModal.addEventListener('click', (e) => {
+    if (e.target === editModal) {
+      editModal.classList.remove('show');
+    }
+  });
+
+  document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const tr = btn.closest('tr');
+      const studentId = tr.getAttribute('data-id');
+      const name = tr.getAttribute('data-name');
+      const subject = tr.getAttribute('data-subject');
+      const marks = tr.getAttribute('data-marks');
+
+      document.getElementById('id_name_edit').value = name;
+      document.getElementById('id_subject_edit').value = subject;
+      document.getElementById('id_marks_edit').value = marks;
+
+      editForm.action = `{% url 'edit_student' 0 %}`.replace('0', studentId);
+
+      editModal.classList.add('show');
+
+      document.querySelectorAll('.dropdown').forEach(d => d.style.display = 'none');
+    });
+  });
+
+  closeDeleteBtn.addEventListener('click', () => {
+    deleteModal.classList.remove('show');
+  });
+  cancelDeleteBtn.addEventListener('click', () => {
+    deleteModal.classList.remove('show');
+  });
+
+  deleteModal.addEventListener('click', (e) => {
+    if (e.target === deleteModal) {
+      deleteModal.classList.remove('show');
+    }
+  });
+
+
+  document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const tr = btn.closest('tr');
+      const studentId = tr.getAttribute('data-id');
+      const name = tr.getAttribute('data-name');
+
+      deleteStudentName.textContent = name;
+
+      deleteForm.action = `{% url 'delete_student' 0 %}`.replace('0', studentId);
+
+      deleteModal.classList.add('show');
+
+      document.querySelectorAll('.dropdown').forEach(d => d.style.display = 'none');
+    });
+  });
+</script>
+{% endblock %}

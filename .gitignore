@@ -1,0 +1,18 @@
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# SQLite database files
+*.sqlite3
+*.db
+*.sqlite
+
+# Django migration files
+migrations/
+*/migrations/
+
+# Virtual environment
+venv/
+.env
+.env.*

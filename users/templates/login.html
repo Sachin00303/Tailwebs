@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Tailwebs{% endblock %}
+
+{% block body_style %}
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #f2f2f2;
+{% endblock %}
+
+{% block header %}
+  {# Empty header to remove navbar on login page #}
+{% endblock %}
+
+{% block main_style %}
+  padding: 0;
+  max-width: none;
+  width: 100%;
+{% endblock %}
+
+{% block content %}
+<div style="width: 100%; max-width: 400px; text-align: center;">
+  <div class="logo" style="font-size: 2rem; font-weight: bold; color: red; margin-bottom: 30px;">
+    tailwebs<span style="color:red;">.</span>
+  </div>
+  <div style="background: white; padding: 40px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-radius: 5px;">
+    <form method="post" action="">
+      {% csrf_token %}
+
+      {# Display messages and errors here #}
+      {% if message %}
+        <p style="color:red; margin-bottom: 15px;">{{ message }}</p>
+      {% endif %}
+
+      {% if form.errors %}
+        <ul style="color: red; margin-bottom: 10px; text-align: left;">
+          {% for field in form %}
+            {% for error in field.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+          {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <label for="id_username" style="display:block; text-align:left; margin-bottom:5px; font-weight:bold;">Username</label>
+      <input type="text" name="username" id="id_username" placeholder="Enter username" value="{{ form.username.value|default:'' }}" required style="width: 100%; padding: 10px; margin-bottom: 20px; font-size: 14px; border: 1px solid #ccc; border-radius: 3px;" />
+
+      <label for="id_password" style="display:block; text-align:left; margin-bottom:5px; font-weight:bold;">Password</label>
+      <input type="password" name="password" id="id_password" placeholder="Enter password" required style="width: 100%; padding: 10px; margin-bottom: 20px; font-size: 14px; border: 1px solid #ccc; border-radius: 3px;" />
+
+      <div style="text-align: right; margin-bottom: 20px;">
+        <a href="{% url 'forgot_password' %}" style="font-size: 12px; color: #3b82f6; text-decoration: none;">Forgot Password?</a>
+      </div>
+
+      <button type="submit" style="background: #222; color: white; padding: 12px; width: 100%; border: none; border-radius: 3px; cursor: pointer; font-size: 14px;">Login</button>
+    </form>
+
+    <div style="margin-top: 20px; font-size: 14px;">
+      Don't have an account? <a href="{% url 'registration' %}" style="color: #3b82f6; font-weight: bold; text-decoration: none;">Create new account</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
